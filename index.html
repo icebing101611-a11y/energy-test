@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>女性四大能量感专业测评</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #fff; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif; color: #1a1a1a; }
+
+.screen { display: none; flex-direction: column; min-height: 100vh; max-width: 480px; margin: 0 auto; padding: 2rem 1.25rem; }
+.screen.active { display: flex; }
+
+.progress-bar-track { height: 3px; background: #e8e8e8; border-radius: 2px; margin-bottom: 2rem; }
+.progress-bar-fill { height: 3px; background: #7F77DD; border-radius: 2px; transition: width 0.4s ease; }
+
+.dimension-tag { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #7F77DD; margin-bottom: 0.5rem; font-weight: 600; }
+.question-num { font-size: 13px; color: #888; margin-bottom: 0.75rem; }
+.question-text { font-size: 18px; line-height: 1.65; color: #1a1a1a; font-weight: 500; margin-bottom: 2rem; flex: 1; }
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option-btn { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fff; cursor: pointer; transition: all 0.15s; text-align: left; width: 100%; }
+.option-btn:active { transform: scale(0.99); }
+.option-btn.selected { border-color: #7F77DD; background: #EEEDFE; }
+.option-btn.selected .opt-label { color: #3C3489; font-weight: 500; }
+.opt-score { font-size: 12px; color: #aaa; min-width: 18px; }
+.opt-label { font-size: 15px; color: #1a1a1a; line-height: 1.4; }
+
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+.btn-next { padding: 12px 32px; background: #7F77DD; color: #fff; border: none; border-radius: 10px; font-size: 15px; cursor: pointer; font-weight: 500; transition: opacity 0.15s; }
+.btn-next:disabled { opacity: 0.3; cursor: default; }
+.btn-back { font-size: 14px; color: #888; background: none; border: none; cursor: pointer; padding: 8px 0; }
+
+.intro-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.intro-icon { font-size: 40px; text-align: center; margin-bottom: 1.25rem; }
+.intro-title { font-size: 24px; font-weight: 600; color: #1a1a1a; text-align: center; margin-bottom: 0.75rem; }
+.intro-sub { font-size: 14px; color: #666; text-align: center; line-height: 1.75; margin-bottom: 2rem; }
+.intro-tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem; }
+.tag-pill { padding: 5px 16px; border: 1px solid #ddd; border-radius: 20px; font-size: 13px; color: #666; }
+.btn-start { width: 100%; padding: 16px; background: #7F77DD; color: #fff; border: none; border-radius: 14px; font-size: 17px; font-weight: 500; cursor: pointer; }
+.time-note { font-size: 12px; color: #aaa; text-align: center; margin-top: 1rem; }
+
+.loading-screen { align-items: center; justify-content: center; text-align: center; gap: 1.5rem; }
+.spinner { width: 48px; height: 48px; border: 3px solid #eee; border-top-color: #7F77DD; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title { font-size: 18px; font-weight: 500; color: #1a1a1a; }
+.loading-sub { font-size: 13px; color: #888; }
+.dim-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.dim-pill { padding: 5px 14px; border-radius: 20px; font-size: 12px; }
+
+.result-header { text-align: center; margin-bottom: 1.75rem; }
+.result-title { font-size: 21px; font-weight: 600; }
+.dim-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.75rem; }
+.dim-card { padding: 14px 16px; border: 1px solid #ebebeb; border-radius: 12px; background: #fff; }
+.dim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.dim-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+.dim-score-badge { font-size: 12px; padding: 3px 10px; border-radius: 12px; }
+.dim-bar-track { height: 4px; background: #eee; border-radius: 2px; }
+.dim-bar-fill { height: 4px; border-radius: 2px; transition: width 1s ease; }
+.dim-status { font-size: 12px; color: #888; margin-top: 6px; }
+
+.unlock-card { background: #EEEDFE; border-radius: 14px; padding: 1.5rem; text-align: center; margin-bottom: 1.25rem; }
+.unlock-title { font-size: 16px; font-weight: 600; color: #3C3489; margin-bottom: 0.5rem; }
+.unlock-desc { font-size: 13px; color: #534AB7; line-height: 1.7; margin-bottom: 1.25rem; }
+.btn-unlock { width: 100%; padding: 15px; background: #534AB7; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal-box { background: #fff; border-radius: 20px 20px 0 0; padding: 2rem 1.5rem 2.5rem; width: 100%; max-width: 480px; text-align: center; }
+.modal-title { font-size: 17px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; }
+.modal-sub { font-size: 13px; color: #888; margin-bottom: 1.5rem; line-height: 1.6; }
+.wxid-box { background: #f5f5f5; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.wxid-text { font-size: 17px; font-weight: 600; color: #1a1a1a; letter-spacing: 0.03em; }
+.btn-copy { padding: 8px 20px; background: #7F77DD; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 500; }
+.btn-copy.copied { background: #1D9E75; }
+.modal-hint { font-size: 12px; color: #aaa; margin-bottom: 1.25rem; }
+.btn-modal-close { width: 100%; padding: 13px; background: none; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; color: #888; cursor: pointer; }
+
+.privacy-note { font-size: 11px; color: #aaa; text-align: center; padding-bottom: 2rem; }
+</style>
+</head>
+<body>
+
+<script>
+  var WECHAT_ID = '请填写微信号';
+</script>
+
+<div id="screen-intro" class="screen active">
+  <div class="intro-wrap">
+    <div class="intro-icon">✦</div>
+    <h1 class="intro-title">女性四大能量感测评</h1>
+    <p class="intro-sub">20道题，精准定位你在亲密关系、<br>自我认知中的能量状态与成长卡点</p>
+    <div class="intro-tags">
+      <span class="tag-pill">可爱感</span>
+      <span class="tag-pill">价值感</span>
+      <span class="tag-pill">配得感</span>
+      <span class="tag-pill">安全感</span>
+    </div>
+    <button class="btn-start" onclick="startAssessment()">开始测评</button>
+    <p class="time-note">约需 3–5 分钟 · 请根据真实感受作答</p>
+  </div>
+</div>
+
+<div id="screen-question" class="screen">
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="dimension-tag" id="dim-tag"></div>
+  <div class="question-num" id="q-num"></div>
+  <div class="question-text" id="q-text"></div>
+  <div class="options" id="options-container"></div>
+  <div class="nav-row">
+    <button class="btn-back" id="btn-back" onclick="goBack()">← 上一题</button>
+    <button class="btn-next" id="btn-next" onclick="goNext()" disabled>继续</button>
+  </div>
+</div>
+
+<div id="screen-loading" class="screen loading-screen">
+  <div class="spinner"></div>
+  <div class="loading-title">正在生成你的专属报告…</div>
+  <div class="loading-sub">分析四大能量维度</div>
+  <div class="dim-pills">
+    <span class="dim-pill" style="background:#EEEDFE;color:#534AB7">可爱感</span>
+    <span class="dim-pill" style="background:#E1F5EE;color:#0F6E56">价值感</span>
+    <span class="dim-pill" style="background:#FAECE7;color:#993C1D">配得感</span>
+    <span class="dim-pill" style="background:#FAEEDA;color:#854F0B">安全感</span>
+  </div>
+</div>
+
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <h2 class="result-title">你的能量测评结果</h2>
+  </div>
+  <div class="dim-cards" id="dim-cards"></div>
+  <div class="unlock-card">
+    <div class="unlock-title">你有一个隐藏的能量卡点</div>
+    <div class="unlock-desc">完整报告包含：每个维度的专业深度解读、整体能量总结，以及一个你可能从未意识到的习惯性动作</div>
+    <button class="btn-unlock" onclick="showWxModal()">私信我领取完整报告 →</button>
+  </div>
+  <p class="privacy-note">仅用于生成个人报告，不对外公开</p>
+</div>
+
+<div class="modal-overlay" id="wx-modal" onclick="handleOverlayClick(event)">
+  <div class="modal-box">
+    <div class="modal-title">添加微信领取完整报告</div>
+    <div class="modal-sub">复制下方微信号，打开微信搜索添加</div>
+    <div class="wxid-box">
+      <span class="wxid-text" id="wxid-display"></span>
+      <button class="btn-copy" id="btn-copy" onclick="copyWxId()">复制</button>
+    </div>
+    <div class="modal-hint">添加后发送「测评报告」即可领取</div>
+    <button class="btn-modal-close" onclick="closeWxModal()">关闭</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { dim: '可爱感', text: '与人相处时，能自然做自己，不会刻意伪装或讨好他人' },
+  { dim: '可爱感', text: '面对小尴尬、小矛盾，能轻松化解，不让氛围变得僵硬' },
+  { dim: '可爱感', text: '能坦然接受自己的小笨拙、小缺点，不会刻意掩饰' },
+  { dim: '可爱感', text: '与人交流时，语气和肢体动作都很松弛，没有紧绷感' },
+  { dim: '可爱感', text: '自带亲和力，身边人都愿意主动靠近、和我倾诉' },
+  { dim: '价值感', text: '我清晰知道自己的核心优势，能在工作生活中发挥自身价值' },
+  { dim: '价值感', text: '不会因为他人的否定或质疑，就轻易推翻自己的判断' },
+  { dim: '价值感', text: '愿意为自我成长投入时间和金钱，觉得自我提升至关重要' },
+  { dim: '价值感', text: '完成一件事，更看重自身收获，而非外界的评价' },
+  { dim: '价值感', text: '在合作与相处中，敢于争取和自己付出相匹配的回报' },
+  { dim: '配得感', text: '面对他人的善意和馈赠，能坦然接受，不会下意识拒绝' },
+  { dim: '配得感', text: '我发自内心觉得，自己值得拥有美好的感情、工作与生活' },
+  { dim: '配得感', text: '在亲密关系里，敢于主动提出合理需求，不害怕麻烦对方' },
+  { dim: '配得感', text: '遇到优质机会和人脉，会主动把握，不觉得自己配不上' },
+  { dim: '配得感', text: '对自己好、满足自身需求时，不会产生任何负罪感' },
+  { dim: '安全感', text: '独处时不会焦虑无聊，能够安心享受一个人的时光' },
+  { dim: '安全感', text: '面对工作变动、关系矛盾等突发状况，能快速冷静应对' },
+  { dim: '安全感', text: '拥有自己的兜底能力，不依赖他人获取心理和生活安稳' },
+  { dim: '安全感', text: '即便无人陪伴，也不会觉得孤独无助、内心慌乱' },
+  { dim: '安全感', text: '面对未来的未知变化，不会过度担忧，能保持平常心' }
+];
+
+const optionLabels = ['完全不是我', '大多不符合', '有时符合', '比较符合', '完全是我'];
+const dimColors = {
+  '可爱感': { bar: '#7F77DD', badge: '#EEEDFE', badgeText: '#3C3489' },
+  '价值感': { bar: '#1D9E75', badge: '#E1F5EE', badgeText: '#085041' },
+  '配得感': { bar: '#D85A30', badge: '#FAECE7', badgeText: '#993C1D' },
+  '安全感': { bar: '#BA7517', badge: '#FAEEDA', badgeText: '#633806' }
+};
+const dimStatusMap = score => {
+  if (score > 4.5) return '能量充盈';
+  if (score >= 3.6) return '能量良好';
+  if (score >= 3) return '能量偏弱';
+  return '需重点关注';
+};
+
+let current = 0;
+let answers = new Array(20).fill(null);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startAssessment() {
+  current = 0;
+  answers = new Array(20).fill(null);
+  renderQuestion();
+  showScreen('screen-question');
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const pct = (current / 20 * 100).toFixed(0);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('dim-tag').textContent = q.dim;
+  document.getElementById('q-num').textContent = '第 ' + (current + 1) + ' 题 / 共 20 题';
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('btn-back').style.visibility = current === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').disabled = answers[current] === null;
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const score = i + 1;
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[current] === score ? ' selected' : '');
+    btn.innerHTML = '<span class="opt-score">' + score + '</span><span class="opt-label">' + optionLabels[i] + '</span>';
+    btn.onclick = () => selectOption(score);
+    container.appendChild(btn);
+  }
+}
+
+function selectOption(score) {
+  answers[current] = score;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i + 1 === score);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function goNext() {
+  if (current < 19) { current++; renderQuestion(); }
+  else { showLoading(); }
+}
+
+function goBack() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function showLoading() {
+  showScreen('screen-loading');
+  setTimeout(showResult, 2200);
+}
+
+function showResult() {
+  const dims = ['可爱感', '价值感', '配得感', '安全感'];
+  const cards = document.getElementById('dim-cards');
+  cards.innerHTML = '';
+  dims.forEach((dim, di) => {
+    const scores = answers.slice(di * 5, di * 5 + 5);
+    const avg = scores.reduce((a, b) => a + (b || 3), 0) / 5;
+    const pct = Math.round((avg / 5) * 100);
+    const col = dimColors[dim];
+    const status = dimStatusMap(avg);
+    cards.innerHTML += '<div class="dim-card"><div class="dim-top"><span class="dim-name">' + dim + '</span><span class="dim-score-badge" style="background:' + col.badge + ';color:' + col.badgeText + '">' + status + '</span></div><div class="dim-bar-track"><div class="dim-bar-fill" style="width:' + pct + '%;background:' + col.bar + '"></div></div><div class="dim-status">平均得分 ' + avg.toFixed(1) + ' / 5.0</div></div>';
+  });
+  showScreen('screen-result');
+}
+
+function showWxModal() {
+  document.getElementById('wxid-display').textContent = WECHAT_ID;
+  document.getElementById('wx-modal').classList.add('show');
+}
+
+function closeWxModal() {
+  document.getElementById('wx-modal').classList.remove('show');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('wx-modal')) closeWxModal();
+}
+
+function copyWxId() {
+  navigator.clipboard.writeText(WECHAT_ID).then(() => {
+    const btn = document.getElementById('btn-copy');
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => {
+    const box = document.getElementById('wxid-display');
+    const range = document.createRange();
+    range.selectNode(box);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+  });
+}
+</script>
+</body>
+</html>
